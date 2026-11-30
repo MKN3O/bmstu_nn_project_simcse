@@ -1,0 +1,5 @@
+model,train_samples,dropout,spearman
+BERT,0,0.1,0.3018
+SimCSE-2k,2000,0.1,0.5159
+SimCSE-10k,10000,0.1,0.6089
+SimCSE-10k-no-dropout,10000,0.0,0.492
