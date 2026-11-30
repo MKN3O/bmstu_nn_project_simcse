@@ -165,6 +165,31 @@ def sweep_alpha(item_emb, item_ids, eval_users, item_bias,
     return df
 
 
+def evaluate_hybrid(embs, item_ids, val_users, test_users, val_bias, test_bias,
+                    max_history=None, alphas=(0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 10),
+                    max_users=30000, ks=(10, 50, 100, 200), tag=""):
+    """Для каждой модели: чистый контент и гибрид с alpha, подобранным на validation.
+
+    embs - {название: эмбеддинги товаров}. Возвращает (results, sweeps):
+    results - {строка таблицы: dict метрик на test}, sweeps - {название: таблица sweep}.
+    alpha подбирается отдельно для каждой модели по recall@max(ks) на validation.
+    """
+    suffix = f" [{tag}]" if tag else ""
+    results, sweeps = {}, {}
+    for name, emb in embs.items():
+        sw = sweep_alpha(emb, item_ids, val_users, val_bias, alphas=alphas, ks=ks,
+                         max_users=max_users, max_history=max_history,
+                         desc=f"{name}: sweep val")
+        best = float(sw[f"recall@{max(ks)}"].idxmax())
+        sweeps[name] = sw
+        results[f"{name}{suffix}"] = recall_at_k(
+            emb, item_ids, test_users, ks=ks, max_history=max_history, desc=f"{name}: test")
+        results[f"{name} + pop (a={best}){suffix}"] = recall_at_k(
+            emb, item_ids, test_users, ks=ks, item_bias=test_bias, alpha=best,
+            max_history=max_history, desc=f"{name}+pop: test")
+    return results, sweeps
+
+
 def compare(results):
     """{название модели: dict из recall_at_k} -> таблица для сравнения."""
     return pd.DataFrame(results).T

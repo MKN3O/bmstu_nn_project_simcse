@@ -1,0 +1,62 @@
+label,model,method,text,hybrid,alpha,agg,source,recall@10,recall@50,recall@100,recall@200,n_users
+bert-base [all],bert-base,none,v1,False,0.0,all,last3/Last3.ipynb,0.005551,0.01585,0.024651,0.037473,94762
+bert-base + pop (a=0.05) [all],bert-base,none,v1,True,0.05,all,last3/Last3.ipynb,0.024598,0.077436,0.120512,0.17754,94762
+SimCSE bert-base [all],bert-base,simcse,v1,False,0.0,all,last3/Last3.ipynb,0.008516,0.024883,0.037504,0.053735,94762
+SimCSE bert-base + pop (a=0.1) [all],bert-base,simcse,v1,True,0.1,all,last3/Last3.ipynb,0.031553,0.087102,0.127931,0.185813,94762
+distilbert [all],distilbert,none,v1,False,0.0,all,last3/Last3.ipynb,0.005466,0.015344,0.023807,0.036892,94762
+distilbert + pop (a=0.02) [all],distilbert,none,v1,True,0.02,all,last3/Last3.ipynb,0.024788,0.076666,0.119025,0.176094,94762
+SimCSE distilbert [all],distilbert,simcse,v1,False,0.0,all,last3/Last3.ipynb,0.009255,0.025105,0.037441,0.053344,94762
+SimCSE distilbert + pop (a=0.1) [all],distilbert,simcse,v1,True,0.1,all,last3/Last3.ipynb,0.030962,0.083451,0.123298,0.178584,94762
+e5-base [all],e5-base,none,v1,False,0.0,all,last3/Last3.ipynb,0.012368,0.036069,0.054178,0.078059,94762
+e5-base + pop (a=0.02) [all],e5-base,none,v1,True,0.02,all,last3/Last3.ipynb,0.044142,0.118201,0.171904,0.241099,94762
+SimCSE e5-base [all],e5-base,simcse,v1,False,0.0,all,last3/Last3.ipynb,0.00973,0.024989,0.035415,0.04887,94762
+SimCSE e5-base + pop (a=0.1) [all],e5-base,simcse,v1,True,0.1,all,last3/Last3.ipynb,0.030308,0.08552,0.125768,0.180389,94762
+bert-base [last3],bert-base,none,v1,False,0.0,last3,last3/Last3.ipynb,0.007397,0.019364,0.028609,0.04276,94762
+bert-base + pop (a=0.05) [last3],bert-base,none,v1,True,0.05,last3,last3/Last3.ipynb,0.025369,0.079884,0.122802,0.181834,94762
+SimCSE bert-base [last3],bert-base,simcse,v1,False,0.0,last3,last3/Last3.ipynb,0.010479,0.027564,0.039151,0.054917,94762
+SimCSE bert-base + pop (a=0.1) [last3],bert-base,simcse,v1,True,0.1,last3,last3/Last3.ipynb,0.033157,0.087736,0.129018,0.185454,94762
+distilbert [last3],distilbert,none,v1,False,0.0,last3,last3/Last3.ipynb,0.007281,0.019565,0.028872,0.042369,94762
+distilbert + pop (a=0.02) [last3],distilbert,none,v1,True,0.02,last3,last3/Last3.ipynb,0.026762,0.079367,0.122686,0.181064,94762
+SimCSE distilbert [last3],distilbert,simcse,v1,False,0.0,last3,last3/Last3.ipynb,0.011007,0.027701,0.039235,0.054769,94762
+SimCSE distilbert + pop (a=0.1) [last3],distilbert,simcse,v1,True,0.1,last3,last3/Last3.ipynb,0.032112,0.084929,0.125166,0.179671,94762
+e5-base [last3],e5-base,none,v1,False,0.0,last3,last3/Last3.ipynb,0.015312,0.042464,0.060077,0.08476,94762
+e5-base + pop (a=0.02) [last3],e5-base,none,v1,True,0.02,last3,last3/Last3.ipynb,0.047097,0.124902,0.178774,0.249013,94762
+SimCSE e5-base [last3],e5-base,simcse,v1,False,0.0,last3,last3/Last3.ipynb,0.011302,0.027595,0.037737,0.052036,94762
+SimCSE e5-base + pop (a=0.1) [last3],e5-base,simcse,v1,True,0.1,last3,last3/Last3.ipynb,0.031521,0.088221,0.128712,0.182974,94762
+popularity,popularity,popularity,-,True,inf,all,last3/Last3.ipynb,0.024915,0.068255,0.099523,0.145723,94762
+SupSimCSE e5-base [v2] + pop (a=0.05) [last3],e5-base,supsimcse,v2,True,0.05,last3,test2/Test2_Hybrid.ipynb,0.074661,0.180568,0.248897,0.332148,94762
+SupSimCSE bert-base [v2] + pop (a=0.05) [last3],bert-base,supsimcse,v2,True,0.05,last3,test2/Test2_Hybrid.ipynb,0.067443,0.167367,0.232424,0.314451,94762
+SupSimCSE distilbert [v2] + pop (a=0.05) [last3],distilbert,supsimcse,v2,True,0.05,last3,test2/Test2_Hybrid.ipynb,0.06721,0.165119,0.230462,0.311992,94762
+SupSimCSE e5-base [v2] + pop (a=0.05) [all],e5-base,supsimcse,v2,True,0.05,all,test2/Test2_Hybrid.ipynb,0.065037,0.158597,0.220669,0.299065,94762
+SupSimCSE bert-base [v2] + pop (a=0.05) [all],bert-base,supsimcse,v2,True,0.05,all,test2/Test2_Hybrid.ipynb,0.059085,0.146694,0.2079,0.283542,94762
+SupSimCSE distilbert [v2] + pop (a=0.05) [all],distilbert,supsimcse,v2,True,0.05,all,test2/Test2_Hybrid.ipynb,0.059665,0.146894,0.206053,0.283035,94762
+e5-base [v2] + pop (a=0.02) [last3],e5-base,none,v2,True,0.02,last3,test2/Test2_Hybrid.ipynb,0.047487,0.12486,0.179914,0.249921,94762
+e5-base [v2] + pop (a=0.01) [all],e5-base,none,v2,True,0.01,all,test2/Test2_Hybrid.ipynb,0.045926,0.121747,0.175397,0.244834,94762
+distilbert [v2] + pop (a=0.02) [last3],distilbert,none,v2,True,0.02,last3,test2/Test2_Hybrid.ipynb,0.028039,0.08305,0.127372,0.186467,94762
+bert-base [v2] + pop (a=0.02) [last3],bert-base,none,v2,True,0.02,last3,test2/Test2_Hybrid.ipynb,0.028619,0.084042,0.126686,0.184926,94762
+SimCSE e5-base [v2] + pop (a=0.1) [last3],e5-base,simcse,v2,True,0.1,last3,test2/Test2_Hybrid.ipynb,0.031204,0.08648,0.127593,0.184705,94762
+distilbert [v2] + pop (a=0.02) [all],distilbert,none,v2,True,0.02,all,test2/Test2_Hybrid.ipynb,0.026097,0.080486,0.123794,0.182056,94762
+bert-base [v2] + pop (a=0.02) [all],bert-base,none,v2,True,0.02,all,test2/Test2_Hybrid.ipynb,0.026751,0.080338,0.123626,0.181381,94762
+SimCSE e5-base [v2] + pop (a=0.1) [all],e5-base,simcse,v2,True,0.1,all,test2/Test2_Hybrid.ipynb,0.029463,0.084169,0.12524,0.179798,94762
+SimCSE distilbert [v2] + pop (a=0.1) [last3],distilbert,simcse,v2,True,0.1,last3,test2/Test2_Hybrid.ipynb,0.028503,0.078534,0.118761,0.174511,94762
+SimCSE bert-base [v2] + pop (a=0.1) [last3],bert-base,simcse,v2,True,0.1,last3,test2/Test2_Hybrid.ipynb,0.028883,0.079905,0.119309,0.173456,94762
+SimCSE distilbert [v2] + pop (a=0.1) [all],distilbert,simcse,v2,True,0.1,all,test2/Test2_Hybrid.ipynb,0.026815,0.076708,0.11569,0.170722,94762
+SimCSE bert-base [v2] + pop (a=0.1) [all],bert-base,simcse,v2,True,0.1,all,test2/Test2_Hybrid.ipynb,0.027279,0.077025,0.115025,0.169118,94762
+SupSimCSE e5-base [v2] [last3],e5-base,supsimcse,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.020472,0.05517,0.080475,0.113896,94762
+SupSimCSE bert-base [v2] [last3],bert-base,supsimcse,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.017486,0.04945,0.071632,0.102277,94762
+SupSimCSE distilbert [v2] [last3],distilbert,supsimcse,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.01642,0.047382,0.06987,0.099861,94762
+SupSimCSE e5-base [v2] [all],e5-base,supsimcse,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.015618,0.044617,0.06643,0.096136,94762
+e5-base [v2] [last3],e5-base,none,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.016104,0.044417,0.063781,0.08972,94762
+SupSimCSE bert-base [v2] [all],bert-base,supsimcse,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.012368,0.038613,0.058283,0.085709,94762
+e5-base [v2] [all],e5-base,none,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.013539,0.03876,0.056763,0.083145,94762
+SupSimCSE distilbert [v2] [all],distilbert,supsimcse,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.012178,0.036639,0.056552,0.082934,94762
+SimCSE e5-base [v2] [last3],e5-base,simcse,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.011091,0.027173,0.037747,0.05192,94762
+SimCSE distilbert [v2] [last3],distilbert,simcse,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.010278,0.025031,0.035605,0.049798,94762
+SimCSE distilbert [v2] [all],distilbert,simcse,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.008685,0.02252,0.033811,0.049514,94762
+SimCSE bert-base [v2] [last3],bert-base,simcse,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.009561,0.024968,0.034982,0.049387,94762
+SimCSE e5-base [v2] [all],e5-base,simcse,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.008717,0.023469,0.033811,0.048405,94762
+SimCSE bert-base [v2] [all],bert-base,simcse,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.007915,0.021084,0.031479,0.046548,94762
+bert-base [v2] [last3],bert-base,none,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.007725,0.020008,0.029822,0.043847,94762
+distilbert [v2] [last3],distilbert,none,v2,False,0.0,last3,test2/Test2_Hybrid.ipynb,0.007556,0.020092,0.030001,0.043287,94762
+bert-base [v2] [all],bert-base,none,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.005308,0.015903,0.025116,0.038117,94762
+distilbert [v2] [all],distilbert,none,v2,False,0.0,all,test2/Test2_Hybrid.ipynb,0.005783,0.016061,0.02463,0.037336,94762

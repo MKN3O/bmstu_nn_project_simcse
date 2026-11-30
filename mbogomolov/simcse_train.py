@@ -30,7 +30,7 @@ from tqdm.auto import tqdm
 from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
 
 
-def limit_gpu_memory(fraction=0.75):
+def limit_gpu_memory(fraction=0.8):
     """Ограничить долю VRAM, которую может занять процесс (8 ГБ * 0.75 = 6 ГБ).
 
     Остальное остаётся композитору/браузеру. При превышении PyTorch бросает
@@ -58,11 +58,25 @@ class Encoder(torch.nn.Module):
         return F.normalize(emb, dim=-1)  # L2-нормировка: скалярное произведение = косинус
 
 
-def info_nce(a, b, tau):
-    """a[i] и b[i] - позитивная пара, остальные b[j] - негативы для a[i]."""
+def info_nce(a, b, tau, a_ids=None, b_ids=None):
+    """a[i] и b[i] - позитивная пара, остальные b[j] - негативы для a[i].
+
+    a_ids, b_ids (опционально) - id товаров. Если один товар встретился в батче
+    несколько раз (популярные товары в парах), его копии - ложные негативы:
+    для a[i] выбрасываются b[j] (j != i), совпадающие с b[i] или с самим a[i];
+    симметрично для обратного направления.
+    """
     logits = a @ b.T / tau
-    labels = torch.arange(a.size(0), device=a.device)
-    return (F.cross_entropy(logits, labels) + F.cross_entropy(logits.T, labels)) / 2
+    n = a.size(0)
+    labels = torch.arange(n, device=a.device)
+    logits_ba = logits.T
+    if a_ids is not None:
+        off_diag = ~torch.eye(n, dtype=torch.bool, device=a.device)
+        same_ab = (b_ids[None, :] == b_ids[:, None]) | (b_ids[None, :] == a_ids[:, None])
+        same_ba = (a_ids[None, :] == a_ids[:, None]) | (a_ids[None, :] == b_ids[:, None])
+        logits = logits.masked_fill(same_ab & off_diag, float("-inf"))
+        logits_ba = logits_ba.masked_fill(same_ba & off_diag, float("-inf"))
+    return (F.cross_entropy(logits, labels) + F.cross_entropy(logits_ba, labels)) / 2
 
 
 def train(
@@ -78,12 +92,13 @@ def train(
     pooling="mean",
     warmup_ratio=0.05,
     seed=42,
-    mem_fraction=0.75,   # доля VRAM для процесса; None - без лимита
+    mem_fraction=0.8,   # доля VRAM для процесса; None - без лимита
     grad_checkpointing=True,
     ckpt_every_n_layers=1,  # 1 - все 12 слоёв; 2/3/4 - каждый n-й: быстрее, но больше памяти
     max_steps=None,      # остановиться раньше конца эпохи (None - полный проход)
     fp16=True,
     log_every=50,
+    prefix="",          # добавляется к каждому тексту, например "query: " для e5
 ):
     assert (texts is None) != (pairs is None), "Передайте либо texts, либо pairs"
     random.seed(seed)
@@ -122,6 +137,7 @@ def train(
     scaler = torch.amp.GradScaler("cuda", enabled=use_amp)
 
     def tokenize(strings):
+        strings = [prefix + x for x in strings]
         return tok(strings, padding=True, truncation=True, max_length=max_len,
                    return_tensors="pt").to(dev)
 
@@ -139,15 +155,21 @@ def train(
             if step >= total:
                 break
             with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=use_amp):
+                a_ids = b_ids = None
                 if texts is not None:
                     # Один проход по [x; x]: у двух копий разные маски dropout.
                     z1, z2 = enc(tokenize(batch + batch)).chunk(2)
                 else:
                     n = len(batch)
-                    z = enc(tokenize([p[0] for p in batch] + [p[1] for p in batch]))
+                    left, right = [p[0] for p in batch], [p[1] for p in batch]
+                    z = enc(tokenize(left + right))
                     z1, z2 = z[:n], z[n:]
+                    # одинаковый текст = один товар -> маска ложных негативов
+                    uid = {t: i for i, t in enumerate(dict.fromkeys(left + right))}
+                    a_ids = torch.tensor([uid[t] for t in left], device=dev)
+                    b_ids = torch.tensor([uid[t] for t in right], device=dev)
 
-            loss = info_nce(z1.float(), z2.float(), tau)  # loss всегда в fp32
+            loss = info_nce(z1.float(), z2.float(), tau, a_ids, b_ids)  # loss всегда в fp32
             scaler.scale(loss).backward()
             scaler.unscale_(opt)  # клиппинг должен видеть настоящие градиенты
             torch.nn.utils.clip_grad_norm_(enc.parameters(), 1.0)
@@ -185,15 +207,18 @@ def train(
 
 
 @torch.no_grad()
-def encode(enc, tok, texts, max_len=256, batch_size=64, fp16=True, desc="encode"):
-    """Нормированные эмбеддинги (numpy float32), готовые для FAISS IndexFlatIP."""
+def encode(enc, tok, texts, max_len=256, batch_size=64, fp16=True, desc="encode", prefix=""):
+    """Нормированные эмбеддинги (numpy float32), готовые для FAISS IndexFlatIP.
+
+    prefix - тот же, что при обучении (для e5: "query: ").
+    """
     enc.eval()
     dev = next(enc.parameters()).device
     use_amp = fp16 and dev.type == "cuda"
     out = []
     for i in tqdm(range(0, len(texts), batch_size), desc=desc, unit="batch",
                   disable=desc is None):
-        b = tok(texts[i:i + batch_size], padding=True, truncation=True,
+        b = tok([prefix + x for x in texts[i:i + batch_size]], padding=True, truncation=True,
                 max_length=max_len, return_tensors="pt").to(dev)
         with torch.autocast(device_type=dev.type, dtype=torch.float16, enabled=use_amp):
             out.append(enc(b).float().cpu())
